@@ -1,3 +1,4 @@
+// Roll number: bscs26032
 #ifndef PICTURE_H
 #define PICTURE_H
 
@@ -7,28 +8,12 @@ struct Picture {
     int H;
 };
 
-// Required function names (students choose parameters)
-/*
+struct RGB {
+    unsigned char r, g, b;
+};
 
-Must implement the following functions. Use your own judgement for deciding arguments and or return type
+void init_canvas(Picture& img, int w, int h, RGB bg);
+void set_pixel(Picture& img, int x, int y, RGB c);
+void draw_brush(Picture& img, int x, int y, int radius, RGB c);
 
-stretch
-scale
-crop
-border
-frame
-mirror
-text
-shape
-rectangle
-circle
-triangle
-arc
-line
-read_number
-tint
-grey
-red
-
-*/
-#endif // PICTURE_H
+#endif

@@ -1,78 +1,64 @@
+// Roll number: bscs26032
 #include "picture.h"
 #include "helper.h"
-#include <iostream>
-using namespace std;
+#include <algorithm>
 
-Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
-int main() {
-    img.W = 400;
-    img.H = 300;
+Picture img;
 
-    int y = 0;
-    while (y < img.H) {
-        int x = 0;
-        while (x < img.W) {
-            img.pic[y][x][0] = 30;
-            img.pic[y][x][1] = 120;
-            img.pic[y][x][2] = 220;
-            x++;
+void init_canvas(Picture& p, int w, int h, RGB bg) {
+    p.W = std::min(w, 1000);
+    p.H = std::min(h, 1000);
+    for (int y = 0; y < p.H; ++y) {
+        for (int x = 0; x < p.W; ++x) {
+            p.pic[y][x][0] = bg.r;
+            p.pic[y][x][1] = bg.g;
+            p.pic[y][x][2] = bg.b;
         }
-        y++;
     }
+}
 
-    cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
+void set_pixel(Picture& p, int x, int y, RGB c) {
+    if (x >= 0 && x < p.W && y >= 0 && y < p.H) {
+        p.pic[y][x][0] = c.r;
+        p.pic[y][x][1] = c.g;
+        p.pic[y][x][2] = c.b;
+    }
+}
 
-    while (display(img, 60)) {
-        // is_key_pressed: true only ONCE per key press
-        if (is_key_pressed('Q')) {
-            close_display();   // display() returns false next time, so the loop ends
-        }
-
-        // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()) {
-            Position pos = get_mouse_pos();
-            cout << "Clicked at " << pos.x << ", " << pos.y
-                << " after " << get_time() << " seconds\n";
-        }
-
-        // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) {
-            Position pos = get_mouse_pos();
-
-            // 5x5 patch (25 pixels around cursor), clamped to image bounds
-            int dy = -2;
-            while (dy <= 2) {
-                int dx = -2;
-                while (dx <= 2) {
-                    int px = pos.x + dx;
-                    int py = pos.y + dy;
-                    if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        img.pic[py][px][0] = 255;
-                        img.pic[py][px][1] = 255;
-                        img.pic[py][px][2] = 0;
-                    }
-                    dx++;
-                }
-                dy++;
+void draw_brush(Picture& p, int cx, int cy, int radius, RGB c) {
+    for (int dy = -radius; dy <= radius; ++dy) {
+        for (int dx = -radius; dx <= radius; ++dx) {
+            if (dx * dx + dy * dy <= radius * radius) {
+                set_pixel(p, cx + dx, cy + dy, c);
             }
         }
+    }
+}
+
+int main() {
+    RGB white = {255, 255, 255};
+    RGB current_color = {0, 0, 0};
+    int brush_size = 4;
+
+    init_canvas(img, 800, 600, white);
+
+    while (display(img, 60)) {
+        Position m = get_mouse_pos();
+
+        if (is_mouse_left_down()) {
+            draw_brush(img, m.x, m.y, brush_size, current_color);
+        }
+        if (is_mouse_right_down()) {
+            draw_brush(img, m.x, m.y, brush_size + 4, white);
+        }
+
+        if (is_key_pressed('C')) init_canvas(img, img.W, img.H, white);
+        if (is_key_pressed('1')) current_color = {0, 0, 0};       
+        if (is_key_pressed('2')) current_color = {255, 0, 0};     
+        if (is_key_pressed('3')) current_color = {0, 180, 0};     
+        if (is_key_pressed('4')) current_color = {0, 0, 255};     
     }
 
     return 0;
 }
-
-
-/*
-Build and run on Windows (in the w64devkit terminal that comes with the raylib installer):
-g++ paint.cpp helper.cpp -o paint_app.exe -IC:/raylib/raylib/src -LC:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
-./paint_app.exe
-
-Build and run on macOS:
-g++ -std=c++17 paint.cpp helper.cpp -o paint_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
-./paint_app
-
-Build and run on Linux:
-g++ -std=c++17 -O2 paint.cpp helper.cpp -o paint_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-./paint_app
-*/
