@@ -517,6 +517,9 @@ int main() {
         if (is_key_pressed('Y')) triangle(img, 400, 100, 300, 250, 500, 250, current_color);
         if (is_key_pressed('A')) arc(img, 400, 300, 100, 0, 180, current_color);
         if (is_key_pressed('P')) shape(img, 400, 300, 90, 6, current_color);
+
+        if (is_key_pressed('=') || is_key_pressed('+')) brush_size = min_val(brush_size + 2, 30);
+        if (is_key_pressed('-')) brush_size = max_val(brush_size - 2, 1);
     }
 
     return 0;
