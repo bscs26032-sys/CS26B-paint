@@ -3,7 +3,7 @@
 **Roll Number:** bscs26032  
 **Course:** Programming Fundamentals  
 
-A simple paint and image-processing application built in C++ with Raylib using only `while` loops and a custom 24-bit BMP loader/saver.
+A simple paint and image-processing application built in C++ with Raylib  and a custom 24-bit BMP loader/saver.
 
 ## Features
 - **Drawing & Eraser:** Freehand brush (left click) and eraser (right click)
